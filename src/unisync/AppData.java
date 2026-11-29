@@ -19,8 +19,6 @@ public class AppData {
     }
     public List<Event> getEvents() {
         return events;
-    }
-
-    
+    } 
 
 }
