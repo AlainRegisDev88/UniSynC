@@ -30,7 +30,32 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         AppData data = new AppData();
 
-        
+        do {
+            System.out.println();
+            System.out.println("Main Menu:");
+            System.out.println("1. Manage Clubs");
+            System.out.println("2. Manage Venues");
+            System.out.println("3. Manage Events");
+            System.out.println("4. Exit");
+
+            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 1, 4);
+
+            switch (choice) {
+                case 1:
+                    ClubMenu.run(scanner, data);
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    System.out.println("Exiting the application. Goodbye!");
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (true);
 
     }
 }
