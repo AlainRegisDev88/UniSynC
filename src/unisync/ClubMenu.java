@@ -4,9 +4,22 @@ import java.util.Scanner;
 
 public class ClubMenu {
     public static void run(Scanner scanner, AppData data) {
+        
         int choice;
         do {
-            // print the numbered options here
+            
+            System.out.println("MANAGE CLUB");
+            System.out.println("-----------------");
+            System.out.println();
+            System.out.println("1. Create a club.");
+            System.out.println("2. List all clubs.");
+            System.out.println("3. Remove a club.");
+            System.err.println("4. Add a member to a club.");
+            System.out.println("5. Remove a member from a club.");
+            System.out.println("6. List members of the club.");
+            System.out.println("7. List clubs of a mamber");
+            System.out.println("0. Back to main menu.");
+            
             choice = InputHelper.readChoice(scanner, "Choose: ", 0, 7);
             switch (choice) {
                 case 1: // add club
@@ -135,6 +148,7 @@ public class ClubMenu {
                         System.out.println("This member doesn't belong to any clubs.");
                     } else {
                         for (Club c : memberToList.getClubs()) {
+                            System.out.printf("%s's clubs.%n", memberToList.getName());
                             System.out.printf("%s   |  %s   |   %s%n", c.getClubId(), c.getName(), c.getDescription());  
                         }
                     }

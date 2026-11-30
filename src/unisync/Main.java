@@ -45,8 +45,10 @@ public class Main {
                     ClubMenu.run(scanner, data);
                     break;
                 case 2:
+                    VenueMenu.run(scanner, data);
                     break;
                 case 3:
+                    EventMenu.run(scanner, data);
                     break;
                 case 4:
                     System.out.println("Exiting the application. Goodbye!");
