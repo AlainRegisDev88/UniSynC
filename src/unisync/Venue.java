@@ -14,12 +14,23 @@ public class Venue {
     
     // constructors
     public Venue(String venueId, String name, int capacity){
-        if (venueId != null) this.venueId = venueId;
-        if (name != null) this.name = name;
-        if (capacity != 0) this.capacity = capacity;
-        this.bookings = new HashMap<>();  
-    }
+        if (venueId == null || venueId.isBlank()) {
+            throw new IllegalArgumentException("Venue ID cannot be blank");
 
+        }
+        if (name == null || name.isBlank()){
+            throw new IllegalArgumentException("Venue name cannot be blank");
+        }
+        if (capacity <= 0)  {
+            throw new IllegalArgumentException("Venue capacity must greater than zero.");
+        }
+
+        this.venueId = venueId;
+        this.name = name;
+        this.capacity = capacity;
+        this.bookings = new HashMap<>();
+
+    }
 
     // getters and setters
     public String getVenueId() {
@@ -27,7 +38,11 @@ public class Venue {
     }
 
     public void setVenueId(String venueId) {
-        if (venueId != null) this.venueId = venueId;
+        if (venueId == null || venueId.isBlank()) {
+            throw new IllegalArgumentException("Venue ID cannot be blank");
+        }
+
+        this.venueId = venueId;
     }
 
     public String getName() {
@@ -35,7 +50,11 @@ public class Venue {
     }
 
     public void setName(String name) {
-        if (name != null) this.name = name;
+        if (name == null) {
+            throw new IllegalArgumentException("Venue name cannot be blank");
+
+        }
+        this.name = name;
     }
 
     public int getCapacity() {
@@ -43,7 +62,11 @@ public class Venue {
     }
 
     public void setCapacity(int capacity) {
-        if (capacity != 0) this.capacity = capacity;
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("Venue capacity must be greater than zero");
+
+        }
+        this.capacity = capacity;
     }
 
     public Map<LocalDate, Event> getBookings() {
@@ -51,27 +74,45 @@ public class Venue {
     }
 
     public void setBookings(Map<LocalDate, Event> bookings) {
+        if (bookings == null) {
+            throw new IllegalArgumentException("Bookings cannot be null.");
+
+        }
         this.bookings = bookings;
     }
 
-    // methods
-    public void bookVenue(LocalDate date, Event e){
-        if (!isAvailable(date)) {
-            throw new IllegalStateException(name + " is on already on" + date);
-        }
-
-        bookings.put(date, e);
-
-
-    }
-
+    // check availability
     public boolean isAvailable(LocalDate date){
         return !bookings.containsKey(date);
     }
 
-    public void cancelBooking(LocalDate date){
-        bookings.remove(date);
+    // Book venue
+    public void bookVenue(LocalDate date, Event e) throws VenueBookingException {
 
+            if (date == null){
+                throw new IllegalArgumentException("Booking date cannot be null");
+            }
+
+            if (e == null) {
+                throw new IllegalArgumentException("Event cannot be null.");
+            }
+            if (!isAvailable(date)) {
+                throw new VenueBookingException(name + " is already booked on " + date + ".");
+
+            }
+
+            bookings.put(date,e);
+        
+
+    }
+
+    
+    // cancel booking
+    public void cancelBooking(LocalDate date) throws VenueBookingException {
+        if (!bookings.containsKey(date)) {
+            throw new VenueBookingException( "No booking exists for" + name + "on" + date + ".");
+        }
+        bookings.remove(date);
     }
 
    
@@ -79,7 +120,7 @@ public class Venue {
 
 
 
-
+}
     
 
 
