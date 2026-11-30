@@ -3,17 +3,15 @@ package unisync;
 import java.util.Scanner;
 
 public class VenueMenu {
-    public static void run(Scanner scanner, AppData data) throws VenueBookingException{
+    public static void run(Scanner scanner, AppData data) {
         do {
             System.out.println();
             System.out.println("Venue Management Menu:");
             System.out.println("1. Create Venue");
             System.out.println("2. List Venues");
-            System.out.println("3. Register a member");
-            System.out.println("4. Show event budget");
-            System.out.println("5. Back to Main Menu");
+            System.out.println("3. Back to Main Menu");
 
-            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 1, 5);
+            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 1, 3);
 
             switch (choice) {
                 case 1:
@@ -32,19 +30,21 @@ public class VenueMenu {
                                 .orElse(null);
 
                         if (venueInTheList != null) {
-                            throw new VenueBookingException("The venue with this ID already exist!");
+                            System.out.println("The venue with this ID already exist!");
                         } else {
                             data.getVenues().add(venue);
                             System.out.println("Venue created successfully.");
                         }
 
-                    } catch (VenueBookingException e) {
+                    } catch (Exception e) {
                         System.out.println(e); // fix this narrow it down
                     }
 
                     break;
                 case 2:
-                    // list venues
+                    if(data.getVenues().isEmpty()){
+                            System.out.println("Nothing to show yet.");
+                    }
                     break;
                 case 3:
                     return; // Exit the venue menu
