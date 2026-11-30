@@ -76,9 +76,74 @@ public class ClubMenu {
                     member.joinClub(club);
                     System.out.println("Member added to club successfully.");
                     break;
-                // one case per option
-                case 0:
+
+                case 5: // remove a member from a club
+                    String clubIdToRemoveFrom = InputHelper.readString(scanner, "Enter club ID: ");
+                    Club clubToRemoveFrom = data.getClubs().stream()
+                            .filter(c -> c.getClubId().equals(clubIdToRemoveFrom))
+                            .findFirst()
+                            .orElse(null);
+                    if (clubToRemoveFrom == null) {
+                        System.out.println("Error: Club ID not found.");
+                        break;
+                    }
+                    String memberIdToRemove = InputHelper.readString(scanner, "Enter member ID: ");
+                    Member memberToRemove = data.getMembers().stream()
+                            .filter(m -> m.getMemberId().equals(memberIdToRemove))
+                            .findFirst()
+                            .orElse(null);
+                    if (memberToRemove == null) {
+                        System.out.println("Error: Member ID not found.");
+                        break;
+                    }
+                    memberToRemove.leaveClub(clubToRemoveFrom);
+                    System.out.println("Member removed from club successfully.");
                     break;
+
+                case 6: // list members of a club
+                    String clubIdToList = InputHelper.readString(scanner, "Enter club ID: ");
+
+                    Club  clubToList = data.getClubs().stream()
+                            .filter(c -> c.getClubId().equals(clubIdToList))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (clubToList == null) {
+                        System.out.println("Error: Club ID not found.");
+                    }else{
+                        if (clubToList.getMembers().isEmpty()) {
+                            System.out.println("This club doesn't have any members.");
+                        } else {
+                            for (Member m : clubToList.getMembers()) {
+                                System.out.printf("%s   |  %s   |   %s%n", m.getMemberId(), m.getName(), m.getEmail());  
+                            }
+                        }
+                    }   
+
+                    break;
+                case 7: // list clubs of a member
+                    String memberIdToList = InputHelper.readString(scanner, "Enter member ID: ");
+                    Member memberToList = data.getMembers().stream()
+                            .filter(m -> m.getMemberId().equals(memberIdToList))
+                            .findFirst()
+                            .orElse(null);
+                    if (memberToList == null) {
+                        System.out.println("Error: Member ID not found.");
+                        break;
+                    }
+                    if (memberToList.getClubs().isEmpty()) {
+                        System.out.println("This member doesn't belong to any clubs.");
+                    } else {
+                        for (Club c : memberToList.getClubs()) {
+                            System.out.printf("%s   |  %s   |   %s%n", c.getClubId(), c.getName(), c.getDescription());  
+                        }
+                    }
+                    break;
+
+                case 0: // exit
+                    System.out.println("Exiting Club Menu.");
+                    break;
+            
                 default:
                     System.out.println("Invalid option, try again.");
             }
