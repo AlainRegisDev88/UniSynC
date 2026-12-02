@@ -62,7 +62,7 @@ public class ClubMenu {
             data.getClubs().add(new Club(id, name, description));
             System.out.println("Club created successfully.");
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
@@ -90,7 +90,7 @@ public class ClubMenu {
             data.getMembers().add(new Member(id, name, email, role));
             System.out.println("Member created successfully.");
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
@@ -153,13 +153,19 @@ public class ClubMenu {
             return;
         }
 
-        listMembers(data);
+        if (club.getMembers().isEmpty()) {
+            System.out.println("This club has no members.");
+            return;
+        }
+        for (Member m : club.getMembers()) {
+            System.out.println(m.getMemberId() + " | " + m.getName());
+        }
         String memberId = InputHelper.readString(scanner, "Enter the member ID: ");
-        Member member = data.getMembers().stream()
+        Member member = club.getMembers().stream()
                 .filter(item -> item.getMemberId().equals(memberId))
                 .findFirst().orElse(null);
         if (member == null) {
-            System.out.println("Member not found.");
+            System.out.println("That member is not in this club.");
             return;
         }
 
