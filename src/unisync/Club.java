@@ -12,6 +12,12 @@ public class Club {
     private List<Event> events;
 
     public Club(String clubId, String name, String description) {
+        if (clubId == null || clubId.isBlank()) {
+            throw new IllegalArgumentException("Club ID cannot be blank.");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Club name cannot be blank.");
+        }
         this.clubId = clubId;
         this.name = name;
         this.description = description;

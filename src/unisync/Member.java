@@ -15,6 +15,18 @@ public class Member {
     }
 
     public Member(String memberId, String name, String email, String memberRole) {
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("Member ID cannot be blank.");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Member name cannot be blank.");
+        }
+        if (email == null || !email.contains("@")) {
+            throw new IllegalArgumentException("Email must contain @.");
+        }
+        if (memberRole == null || memberRole.isBlank()) {
+            throw new IllegalArgumentException("Member role cannot be blank.");
+        }
         this.memberId = memberId;
         this.name = name;
         this.email = email;
