@@ -11,17 +11,19 @@ public class DashboardPanel extends JPanel{
     private JLabel membersLabel;
     private JLabel eventsLabel;
 
-    DashboardPanel(AppData data) {
+    public DashboardPanel(AppData data) {
         this.data = data;
         setLayout(new  GridLayout(2, 2, 10, 10));
-        clubsLabel = new JLabel("Total Clubs: " + data.getClubs().size(), SwingConstants.CENTER);
+        clubsLabel = new JLabel("" + data.getClubs().size(), SwingConstants.CENTER);
         clubsLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
-        venuesLabel = new JLabel("Total Venues: " + data.getVenues().size(), SwingConstants.CENTER);
+        venuesLabel = new JLabel("" + data.getVenues().size(), SwingConstants.CENTER);
         venuesLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
-        membersLabel = new JLabel("Total Members: " + data.getMembers().size(), SwingConstants.CENTER);
+        membersLabel = new JLabel("" + data.getMembers().size(), SwingConstants.CENTER);
         membersLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
-        eventsLabel = new JLabel("Total Events: " + data.getEvents().size(), SwingConstants.CENTER);
+        eventsLabel = new JLabel("" + data.getEvents().size(), SwingConstants.CENTER);
         eventsLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
+
+        refresh();
 
         add(clubsLabel);
         add(venuesLabel);
