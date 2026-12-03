@@ -36,14 +36,14 @@ public class BudgetPanel extends JPanel {
 
         JPanel middle = new JPanel();
         middle.setLayout(new GridLayout(4, 1, 5, 5));
-        JLabel label1 = new JLabel("");
-        JLabel label2 = new JLabel("");
-        JLabel label3 = new JLabel("");
-        JLabel label4 = new JLabel("");
-        middle.add(label1);
-        middle.add(label2);
-        middle.add(label3);
-        middle.add(label4);
+        allocatedLabel = new JLabel("");
+        totalLabel = new JLabel("");
+        remainingLabel = new JLabel("");
+        overLabel = new JLabel("");
+        middle.add(allocatedLabel);
+        middle.add(totalLabel);
+        middle.add(remainingLabel);
+        middle.add(overLabel);
         add(middle, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel();
@@ -57,11 +57,42 @@ public class BudgetPanel extends JPanel {
         bottom.add(recordButton);
         add(bottom, BorderLayout.SOUTH);
 
-
-        
-
-        // eventBox.addActionListener(e -> showSummary());
+        eventBox.addActionListener(e -> showSummary());
 
         // recordButton.addActionListener(e -> recordExpense());
     }
+
+    public void loadEvents() {
+        eventBox.removeAllItems();
+        for (Event e : data.getEvents()) {
+            eventBox.addItem(e.getEventId() + " - " + e.getName());
+        }
+        showSummary();
+    }
+
+    private void showSummary() {
+        int i = eventBox.getSelectedIndex();
+        if( i == -1) {
+            allocatedLabel.setText("No events yet. Create one in Events first.");
+            totalLabel.setText("");
+            remainingLabel.setText("");
+            overLabel.setText("");
+            return;
+        }
+
+        Budget b = data.getEvents().get(i).getBudget();
+        if (b == null) {
+            allocatedLabel.setText("This event has no budget");
+            totalLabel.setText("");
+            remainingLabel.setText("");
+            overLabel.setText("");
+            return;
+        }
+
+        allocatedLabel.setText("Allocated: GHS " + String.format("%.2f", b.getAllocatedAmount()));
+        totalLabel.setText("Total expenses: GHS " + String.format("%.2f", b.getTotalExpenses()));
+        remainingLabel.setText("Remaining: GHS " + String.format("%.2f", b.getRemainingFunds()));
+        overLabel.setText("Over budget: " + (b.isOverBudget() ? "Yes" : "No"));
+    }
+
 }
