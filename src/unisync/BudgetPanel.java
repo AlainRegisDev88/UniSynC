@@ -59,7 +59,7 @@ public class BudgetPanel extends JPanel {
 
         eventBox.addActionListener(e -> showSummary());
 
-        // recordButton.addActionListener(e -> recordExpense());
+        recordButton.addActionListener(e -> recordExpense());
     }
 
     public void loadEvents() {
@@ -93,6 +93,40 @@ public class BudgetPanel extends JPanel {
         totalLabel.setText("Total expenses: GHS " + String.format("%.2f", b.getTotalExpenses()));
         remainingLabel.setText("Remaining: GHS " + String.format("%.2f", b.getRemainingFunds()));
         overLabel.setText("Over budget: " + (b.isOverBudget() ? "Yes" : "No"));
+    }
+
+    private void recordExpense() {
+        int i = eventBox.getSelectedIndex();
+        if (i == -1) {
+            JOptionPane.showMessageDialog(this, "Pick an event first", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String desc = descField.getText().trim();
+
+        double amount;
+        try {
+            amount = Double.parseDouble(amountField.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Amount must be a number.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Budget b = data.getEvents().get(i).getBudget();
+        if (b == null) {
+            JOptionPane.showMessageDialog(this, "This event has no budget", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            b.recordExpense(desc, amount);
+            showSummary();
+            descField.setText("");
+            amountField.setText("");
+            JOptionPane.showMessageDialog(this, "Expense recorded.", "Success", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
 }
