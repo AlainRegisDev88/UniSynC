@@ -24,8 +24,6 @@ public class Main {
         System.out.println("   Ashesi University");
         System.out.println("==============================================");
 
-        // Run the demo journey
-        DemoJourney.run();
 
         Scanner scanner = new Scanner(System.in);
         AppData data = new AppData();
@@ -54,11 +52,13 @@ public class Main {
                         EventMenu.run(scanner, data);
                         break;
                     case 4:
+                        // BudgetMenu.run(scanner, data);
+                        break;
+                    case 5: 
                         DemoJourney.run();
                         break;
                     case 0:
                         System.out.println("Exiting the application. Goodbye!");
-                        scanner.close();
                         break;
                     default:
                         System.out.println("Invalid choice. Please try again.");
