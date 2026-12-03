@@ -35,4 +35,5 @@ public class DashboardPanel extends JPanel{
         membersLabel.setText("Total Members: " + data.getMembers().size());
         eventsLabel.setText("Total Events: " + data.getEvents().size());
     }
+
 }
