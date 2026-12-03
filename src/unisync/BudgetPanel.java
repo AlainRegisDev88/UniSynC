@@ -3,6 +3,7 @@ package unisync;
 import javax.swing.*;
 
 import java.awt.*;
+import java.util.Map;
 
 public class BudgetPanel extends JPanel {
 
@@ -34,16 +35,23 @@ public class BudgetPanel extends JPanel {
         top.add(eventBox);
         add(top, BorderLayout.NORTH);
 
-        JPanel middle = new JPanel();
-        middle.setLayout(new GridLayout(4, 1, 5, 5));
+        JPanel middle = new JPanel(new BorderLayout(5, 5));
+
+        JPanel labels = new JPanel(new GridLayout(4, 1, 5, 5));
         allocatedLabel = new JLabel("");
         totalLabel = new JLabel("");
         remainingLabel = new JLabel("");
         overLabel = new JLabel("");
-        middle.add(allocatedLabel);
-        middle.add(totalLabel);
-        middle.add(remainingLabel);
-        middle.add(overLabel);
+        labels.add(allocatedLabel);
+        labels.add(totalLabel);
+        labels.add(remainingLabel);
+        labels.add(overLabel);
+        middle.add(labels, BorderLayout.NORTH);
+
+        expensesArea = new JTextArea(5, 25);
+        expensesArea.setEditable(false);
+        middle.add(new JScrollPane(expensesArea), BorderLayout.CENTER);
+
         add(middle, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel();
@@ -77,6 +85,7 @@ public class BudgetPanel extends JPanel {
             totalLabel.setText("");
             remainingLabel.setText("");
             overLabel.setText("");
+            expensesArea.setText("");
             return;
         }
 
@@ -86,6 +95,7 @@ public class BudgetPanel extends JPanel {
             totalLabel.setText("");
             remainingLabel.setText("");
             overLabel.setText("");
+            expensesArea.setText("");
             return;
         }
 
@@ -93,6 +103,15 @@ public class BudgetPanel extends JPanel {
         totalLabel.setText("Total expenses: GHS " + String.format("%.2f", b.getTotalExpenses()));
         remainingLabel.setText("Remaining: GHS " + String.format("%.2f", b.getRemainingFunds()));
         overLabel.setText("Over budget: " + (b.isOverBudget() ? "Yes" : "No"));
+
+        expensesArea.setText("");
+        if (b.getExpenses().isEmpty()) {
+            expensesArea.setText("No expenses yet.");
+        } else {
+            for (Map.Entry<String, Double> en : b.getExpenses().entrySet()) {
+                expensesArea.append(en.getKey() + ": GHS " + String.format("%.2f", en.getValue()) + "\n");
+            }
+        }
     }
 
     private void recordExpense() {
