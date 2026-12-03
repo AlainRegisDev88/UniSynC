@@ -30,6 +30,8 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         AppData data = new AppData();
 
+        int choice;
+
         do {
             System.out.println();
             System.out.println("Main Menu:");
@@ -39,7 +41,7 @@ public class Main {
             System.out.println("4. Demo Journey");
             System.out.println("0. Exit");
 
-            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 4);
+            choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 4);
 
             switch (choice) {
                 case 1:
@@ -57,11 +59,11 @@ public class Main {
                 case 0:
                     System.out.println("Exiting the application. Goodbye!");
                     scanner.close();
-                    return;
+                    break;
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
-        } while (true);
+        } while (choice != 0);
 
     }
 }
