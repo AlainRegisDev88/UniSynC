@@ -3,7 +3,6 @@ package unisync;
 import javax.swing.*;
 
 import java.awt.*;
-import java.time.LocalDate;
 
 public class BudgetPanel extends JPanel {
 
