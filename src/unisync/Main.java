@@ -36,9 +36,10 @@ public class Main {
             System.out.println("1. Manage Clubs");
             System.out.println("2. Manage Venues");
             System.out.println("3. Manage Events");
-            System.out.println("4. Exit");
+            System.out.println("4. Demo Journey");
+            System.out.println("0. Exit");
 
-            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 1, 4);
+            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 4);
 
             switch (choice) {
                 case 1:
@@ -51,6 +52,9 @@ public class Main {
                     EventMenu.run(scanner, data);
                     break;
                 case 4:
+                    DemoJourney.run();
+                    break;
+                case 0:
                     System.out.println("Exiting the application. Goodbye!");
                     scanner.close();
                     return;
