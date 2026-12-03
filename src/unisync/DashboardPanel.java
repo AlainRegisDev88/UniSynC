@@ -23,12 +23,13 @@ public class DashboardPanel extends JPanel{
         eventsLabel = new JLabel("" + data.getEvents().size(), SwingConstants.CENTER);
         eventsLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
 
-        refresh();
 
         add(clubsLabel);
         add(venuesLabel);
         add(membersLabel);
         add(eventsLabel);
+        
+        refresh();
     }
 
     public void refresh() {
