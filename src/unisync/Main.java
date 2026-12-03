@@ -39,7 +39,7 @@ public class Main {
             System.out.println("4. Demo Journey");
             System.out.println("0. Exit");
 
-            choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 4);
+            choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 5);
             try {
                 switch (choice) {
                     case 1:
@@ -66,7 +66,7 @@ public class Main {
             }
 
             catch (RuntimeException e) {
-                System.out.println("An error occurred: " + e.getMessage());
+                System.out.println("Unexpected Error: " + e.getMessage());
             }
 
         } while (choice != 0);
