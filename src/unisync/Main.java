@@ -36,7 +36,8 @@ public class Main {
             System.out.println("1. Manage Clubs");
             System.out.println("2. Manage Venues");
             System.out.println("3. Manage Events");
-            System.out.println("4. Demo Journey");
+            System.out.println("4. Manage Budgets");
+            System.out.println("5. Run Demo Journey");
             System.out.println("0. Exit");
 
             choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 5);
