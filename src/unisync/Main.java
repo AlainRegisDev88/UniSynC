@@ -7,14 +7,14 @@ public class Main {
 
     // // Prints a heading at the start of a step.
     // private static void printStepStart(int number, String title) {
-    //     System.out.println();
-    //     System.out.println(">>> STEP " + number + ": " + title);
-    //     System.out.println("----------------------------------------------");
+    // System.out.println();
+    // System.out.println(">>> STEP " + number + ": " + title);
+    // System.out.println("----------------------------------------------");
     // }
 
     // // Prints a line at the end of a step.
     // private static void printStepEnd(int number) {
-    //     System.out.println("<<< Step " + number + " done.");
+    // System.out.println("<<< Step " + number + " done.");
     // }
 
     public static void main(String[] args) {
@@ -24,11 +24,11 @@ public class Main {
         System.out.println("   Ashesi University");
         System.out.println("==============================================");
 
-        // Run the demo journey
-        DemoJourney.run();
 
         Scanner scanner = new Scanner(System.in);
         AppData data = new AppData();
+
+        int choice;
 
         do {
             System.out.println();
@@ -36,28 +36,41 @@ public class Main {
             System.out.println("1. Manage Clubs");
             System.out.println("2. Manage Venues");
             System.out.println("3. Manage Events");
-            System.out.println("4. Exit");
+            System.out.println("4. Manage Budgets");
+            System.out.println("5. Run Demo Journey");
+            System.out.println("0. Exit");
 
-            int choice = InputHelper.readChoice(scanner, "Choose an option: ", 1, 4);
-
-            switch (choice) {
-                case 1:
-                    ClubMenu.run(scanner, data);
-                    break;
-                case 2:
-                    VenueMenu.run(scanner, data);
-                    break;
-                case 3:
-                    EventMenu.run(scanner, data);
-                    break;
-                case 4:
-                    System.out.println("Exiting the application. Goodbye!");
-                    scanner.close();
-                    return;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
+            choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 5);
+            try {
+                switch (choice) {
+                    case 1:
+                        ClubMenu.run(scanner, data);
+                        break;
+                    case 2:
+                        VenueMenu.run(scanner, data);
+                        break;
+                    case 3:
+                        EventMenu.run(scanner, data);
+                        break;
+                    case 4:
+                        // BudgetMenu.run(scanner, data);
+                        break;
+                    case 5: 
+                        DemoJourney.run();
+                        break;
+                    case 0:
+                        System.out.println("Exiting the application. Goodbye!");
+                        break;
+                    default:
+                        System.out.println("Invalid choice. Please try again.");
+                }
             }
-        } while (true);
+
+            catch (RuntimeException e) {
+                System.out.println("Unexpected Error: " + e.getMessage());
+            }
+
+        } while (choice != 0);
 
     }
 }
