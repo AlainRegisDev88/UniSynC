@@ -30,6 +30,8 @@ public class Main {
         AppData data = new AppData();
 
         // Load the saved data. If loading fails, keep the empty AppData so the app still runs.
+        // Saving would then overwrite the file with that empty data, so remember the failure.
+        boolean loadFailed = false;
         try {
             Database.createTables();
             data = DataStore.loadAll();
@@ -37,9 +39,11 @@ public class Main {
                     + data.getMembers().size() + " members.");
         } catch (SQLException e) {
             System.out.println("Error: could not load saved data: " + e.getMessage());
+            loadFailed = true;
         } catch (IllegalArgumentException e) {
             // A saved row broke a model rule, for example the file was edited by hand.
             System.out.println("Error: could not load saved data: " + e.getMessage());
+            loadFailed = true;
         }
 
         int choice;
@@ -73,11 +77,16 @@ public class Main {
                         DemoJourney.run();
                         break;
                     case 0:
-                        try {
-                            DataStore.saveAll(data);
-                            System.out.println("Data saved.");
-                        } catch (SQLException e) {
-                            System.out.println("Error: could not save: " + e.getMessage());
+                        if (loadFailed) {
+                            // Protects the saved file: this run started without its data.
+                            System.out.println("Error: not saving, because the saved data could not be loaded.");
+                        } else {
+                            try {
+                                DataStore.saveAll(data);
+                                System.out.println("Data saved.");
+                            } catch (SQLException e) {
+                                System.out.println("Error: could not save: " + e.getMessage());
+                            }
                         }
                         System.out.println("Exiting the application. Goodbye!");
                         break;
