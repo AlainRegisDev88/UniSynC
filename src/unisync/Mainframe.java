@@ -9,6 +9,13 @@ public class Mainframe extends JFrame{
     private CardLayout cardLayout;
     private JPanel contentPanel;
 
+    private DashboardPanel dashboardPanel;
+    private ClubPanel clubPanel;
+    private VenuePanel venuePanel;
+    private EventPanel eventPanel;
+    private MemberPanel memberPanel;
+    private BudgetPanel budgetPanel;
+
     public Mainframe(AppData data) {
 
         this.data = data;
@@ -66,24 +73,23 @@ public class Mainframe extends JFrame{
         // where different pages ll be displayed
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
-         for (int i = 0; i < pages.length -1; i++) {
+        
+        dashboardPanel = new DashboardPanel(data);
+        clubPanel = new ClubPanel(data);
+        venuePanel = new VenuePanel(data);
+        eventPanel = new EventPanel(data);
+        memberPanel = new MemberPanel(data);
+        budgetPanel = new BudgetPanel(data);
 
-            if (pages[i].equals("Clubs")) {
-                ClubPanel clubPanel = new ClubPanel(data);
-                contentPanel.add(clubPanel, pages[i]);
+        contentPanel.add(dashboardPanel, "Dashboard");
+        contentPanel.add(clubPanel, "Clubs");
+        contentPanel.add(venuePanel, "Venues");
+        contentPanel.add(eventPanel, "Events");
+        contentPanel.add(memberPanel, "Members");
+        contentPanel.add(budgetPanel, "Budgets");
 
-            } else {
-                JPanel panel = new JPanel(new BorderLayout());
-
-                JLabel label = new JLabel(pages[i] + " Management", SwingConstants.CENTER);
-                label.setFont(new Font("Arial", Font.BOLD, 24));
-                panel.add(label, BorderLayout.CENTER);
-                contentPanel.add(panel, pages[i]);
-            }
-         }
-
-         add(contentPanel, BorderLayout.CENTER);
-         cardLayout.show(contentPanel, "Dashboard");
+        add(contentPanel, BorderLayout.CENTER);
+        cardLayout.show(contentPanel, "Dashboard");
             
     }
     
