@@ -5,8 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 // Moves the whole AppData into and out of the database. All static, like Database.
 public class DataStore {
@@ -24,6 +27,8 @@ public class DataStore {
                 saveClubs(conn, data);
                 saveMembers(conn, data);
                 saveClubMembers(conn, data);
+                saveVenues(conn, data);
+                saveEvents(conn, data);
                 conn.commit();
             } catch (SQLException e) {
                 conn.rollback();
@@ -85,6 +90,99 @@ public class DataStore {
         }
     }
 
+    private static void saveVenues(Connection conn, AppData data) throws SQLException {
+        String sql = "INSERT INTO venues (venue_id, name, capacity) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Venue v : data.getVenues()) {
+                ps.setString(1, v.getVenueId());
+                ps.setString(2, v.getName());
+                ps.setInt(3, v.getCapacity());
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    // One INSERT per event type. Each lists the common columns plus its own columns only,
+    // so the other types' columns are not mentioned and become NULL automatically.
+    // Returns the IDs of skipped events, so their expenses and registrations are skipped too.
+    private static Set<String> saveEvents(Connection conn, AppData data) throws SQLException {
+        String common = "event_id, type, name, date, capacity, club_id, venue_id, allocated_amount, booked";
+        String workshopSql = "INSERT INTO events (" + common
+                + ", facilitator_name, facilitator_fee, material_cost)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String fundraiserSql = "INSERT INTO events (" + common
+                + ", target_amount, amount_raised, setup_cost, publicity_cost)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String competitionSql = "INSERT INTO events (" + common
+                + ", prize_amount, num_judges, fee_per_judge)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        Set<String> skipped = new HashSet<>();
+        try (PreparedStatement workshopPs = conn.prepareStatement(workshopSql);
+             PreparedStatement fundraiserPs = conn.prepareStatement(fundraiserSql);
+             PreparedStatement competitionPs = conn.prepareStatement(competitionSql)) {
+
+            for (Event e : data.getEvents()) {
+                // An event whose club or venue is gone would break a foreign key,
+                // roll back the whole save and lose everything. Skip it instead.
+                if (!data.getClubs().contains(e.getOrganizingClub())) {
+                    System.out.println("Warning: event " + e.getEventId() + " skipped (its club was removed).");
+                    skipped.add(e.getEventId());
+                    continue;
+                }
+                if (!data.getVenues().contains(e.getVenue())) {
+                    System.out.println("Warning: event " + e.getEventId() + " skipped (its venue was removed).");
+                    skipped.add(e.getEventId());
+                    continue;
+                }
+
+                // instanceof is fine here: the database layer needs the concrete type.
+                // calculateCost() is where the program uses polymorphism.
+                PreparedStatement ps;
+                if (e instanceof Workshop w) {
+                    ps = workshopPs;
+                    setCommonColumns(ps, e, "Workshop");
+                    ps.setString(10, w.getFacilitatorName());
+                    ps.setDouble(11, w.getFacilitatorFee());
+                    ps.setDouble(12, w.getMaterialCostPerPerson());
+                } else if (e instanceof Fundraiser f) {
+                    ps = fundraiserPs;
+                    setCommonColumns(ps, e, "Fundraiser");
+                    ps.setDouble(10, f.getTargetAmount());
+                    ps.setDouble(11, f.getAmountRaised());
+                    ps.setDouble(12, f.getSetupCost());
+                    ps.setDouble(13, f.getPublicityCost());
+                } else if (e instanceof Competition c) {
+                    ps = competitionPs;
+                    setCommonColumns(ps, e, "Competition");
+                    ps.setDouble(10, c.getPrizeAmount());
+                    ps.setInt(11, c.getNumberOfJudges());
+                    ps.setDouble(12, c.getFeePerJudge());
+                } else {
+                    throw new SQLException("Unknown event type: " + e.getClass().getSimpleName());
+                }
+                ps.executeUpdate();
+            }
+        }
+        return skipped;
+    }
+
+    // Columns 1 to 9, shared by all three event types.
+    private static void setCommonColumns(PreparedStatement ps, Event e, String type) throws SQLException {
+        ps.setString(1, e.getEventId());
+        ps.setString(2, type);
+        ps.setString(3, e.getName());
+        ps.setString(4, e.getDate().toString()); // stored as 2026-12-10
+        ps.setInt(5, e.getCapacity());
+        ps.setString(6, e.getOrganizingClub().getClubId());
+        ps.setString(7, e.getVenue().getVenueId());
+        ps.setDouble(8, e.getBudget().getAllocatedAmount());
+        // == on purpose: does the venue hold THIS exact event on its date?
+        // A cancelled booking gives 0, so loading does not re-book it.
+        boolean booked = e.getVenue().getBookings().get(e.getDate()) == e;
+        ps.setInt(9, booked ? 1 : 0);
+    }
+
     // ---------- loading ----------
 
     // Loads parents first. The maps let later tables find objects by ID.
@@ -93,11 +191,15 @@ public class DataStore {
         AppData data = new AppData();
         Map<String, Club> clubsById = new HashMap<>();
         Map<String, Member> membersById = new HashMap<>();
+        Map<String, Venue> venuesById = new HashMap<>();
+        Map<String, Event> eventsById = new HashMap<>();
 
         try (Connection conn = Database.getConnection()) {
             loadClubs(conn, data, clubsById);
             loadMembers(conn, data, membersById);
             loadClubMembers(conn, clubsById, membersById);
+            loadVenues(conn, data, venuesById);
+            loadEvents(conn, data, clubsById, venuesById, eventsById);
         }
         return data;
     }
@@ -142,6 +244,76 @@ public class DataStore {
                 Member member = membersById.get(rs.getString("member_id"));
                 // addMember updates both sides, so each member's clubs list is rebuilt too.
                 club.addMember(member);
+            }
+        }
+    }
+
+    private static void loadVenues(Connection conn, AppData data, Map<String, Venue> venuesById)
+            throws SQLException {
+        String sql = "SELECT venue_id, name, capacity FROM venues ORDER BY rowid";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                Venue venue = new Venue(rs.getString("venue_id"), rs.getString("name"),
+                        rs.getInt("capacity"));
+                data.getVenues().add(venue);
+                venuesById.put(venue.getVenueId(), venue);
+            }
+        }
+    }
+
+    private static void loadEvents(Connection conn, AppData data, Map<String, Club> clubsById,
+            Map<String, Venue> venuesById, Map<String, Event> eventsById) throws SQLException {
+        String sql = "SELECT * FROM events ORDER BY rowid";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                // the common columns
+                String id = rs.getString("event_id");
+                String type = rs.getString("type");
+                String name = rs.getString("name");
+                LocalDate date = LocalDate.parse(rs.getString("date"));
+                int capacity = rs.getInt("capacity");
+                Club club = clubsById.get(rs.getString("club_id"));
+                Venue venue = venuesById.get(rs.getString("venue_id"));
+                Budget budget = new Budget(rs.getDouble("allocated_amount"));
+
+                // the type column decides which subclass to build
+                Event event;
+                switch (type) {
+                    case "Workshop":
+                        event = new Workshop(id, name, date, capacity, club, venue, budget,
+                                rs.getString("facilitator_name"), rs.getDouble("facilitator_fee"),
+                                rs.getDouble("material_cost"));
+                        break;
+                    case "Fundraiser":
+                        // amount_raised is loaded too, so donations are kept.
+                        event = new Fundraiser(id, name, date, capacity, club, venue, budget,
+                                rs.getDouble("target_amount"), rs.getDouble("amount_raised"),
+                                rs.getDouble("setup_cost"), rs.getDouble("publicity_cost"));
+                        break;
+                    case "Competition":
+                        event = new Competition(id, name, date, capacity, club, venue, budget,
+                                rs.getDouble("prize_amount"), rs.getInt("num_judges"),
+                                rs.getDouble("fee_per_judge"));
+                        break;
+                    default:
+                        throw new SQLException("Unknown event type: " + type);
+                }
+
+                data.getEvents().add(event);
+                club.addEvent(event);
+                eventsById.put(id, event);
+
+                // Rebuild the booking through the model's own rules.
+                // One clash prints a warning but does not stop the whole load.
+                if (rs.getInt("booked") == 1) {
+                    try {
+                        venue.bookVenue(date, event);
+                    } catch (VenueBookingException ex) {
+                        System.out.println("Warning: " + ex.getMessage());
+                    }
+                }
             }
         }
     }
