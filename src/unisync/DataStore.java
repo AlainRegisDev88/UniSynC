@@ -28,7 +28,9 @@ public class DataStore {
                 saveMembers(conn, data);
                 saveClubMembers(conn, data);
                 saveVenues(conn, data);
-                saveEvents(conn, data);
+                Set<String> skippedEvents = saveEvents(conn, data);
+                saveExpenses(conn, data, skippedEvents);
+                saveRegistrations(conn, data, skippedEvents);
                 conn.commit();
             } catch (SQLException e) {
                 conn.rollback();
@@ -167,6 +169,45 @@ public class DataStore {
         return skipped;
     }
 
+    private static void saveExpenses(Connection conn, AppData data, Set<String> skippedEvents)
+            throws SQLException {
+        String sql = "INSERT INTO expenses (event_id, description, amount) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Event e : data.getEvents()) {
+                if (skippedEvents.contains(e.getEventId())) {
+                    continue;
+                }
+                for (Map.Entry<String, Double> entry : e.getBudget().getExpenses().entrySet()) {
+                    ps.setString(1, e.getEventId());
+                    ps.setString(2, entry.getKey());
+                    ps.setDouble(3, entry.getValue());
+                    ps.executeUpdate();
+                }
+            }
+        }
+    }
+
+    private static void saveRegistrations(Connection conn, AppData data, Set<String> skippedEvents)
+            throws SQLException {
+        String sql = "INSERT INTO event_registrations (event_id, member_id) VALUES (?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Event e : data.getEvents()) {
+                if (skippedEvents.contains(e.getEventId())) {
+                    continue;
+                }
+                for (Member m : e.getRegisteredMembers()) {
+                    // A member who is no longer in the list would break the foreign key.
+                    if (!data.getMembers().contains(m)) {
+                        continue;
+                    }
+                    ps.setString(1, e.getEventId());
+                    ps.setString(2, m.getMemberId());
+                    ps.executeUpdate();
+                }
+            }
+        }
+    }
+
     // Columns 1 to 9, shared by all three event types.
     private static void setCommonColumns(PreparedStatement ps, Event e, String type) throws SQLException {
         ps.setString(1, e.getEventId());
@@ -200,6 +241,9 @@ public class DataStore {
             loadClubMembers(conn, clubsById, membersById);
             loadVenues(conn, data, venuesById);
             loadEvents(conn, data, clubsById, venuesById, eventsById);
+            // Last, because they need both eventsById and membersById.
+            loadExpenses(conn, eventsById);
+            loadRegistrations(conn, eventsById, membersById);
         }
         return data;
     }
@@ -313,6 +357,35 @@ public class DataStore {
                     } catch (VenueBookingException ex) {
                         System.out.println("Warning: " + ex.getMessage());
                     }
+                }
+            }
+        }
+    }
+
+    private static void loadExpenses(Connection conn, Map<String, Event> eventsById) throws SQLException {
+        String sql = "SELECT event_id, description, amount FROM expenses ORDER BY rowid";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                Event event = eventsById.get(rs.getString("event_id"));
+                // Goes through Budget's own validation.
+                event.getBudget().recordExpense(rs.getString("description"), rs.getDouble("amount"));
+            }
+        }
+    }
+
+    private static void loadRegistrations(Connection conn, Map<String, Event> eventsById,
+            Map<String, Member> membersById) throws SQLException {
+        String sql = "SELECT event_id, member_id FROM event_registrations ORDER BY rowid";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                Event event = eventsById.get(rs.getString("event_id"));
+                Member member = membersById.get(rs.getString("member_id"));
+                // The data was valid when saved, so this should always succeed.
+                if (!event.registerMember(member)) {
+                    System.out.println("Warning: could not register " + member.getName()
+                            + " for " + event.getName() + " (the event is full).");
                 }
             }
         }
