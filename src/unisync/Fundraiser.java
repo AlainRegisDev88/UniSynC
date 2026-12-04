@@ -77,9 +77,13 @@ public class Fundraiser extends Event {
      }
 
 
-     @Override 
+    public boolean hasReachedTarget() {
+        return amountRaised >= targetAmount;
+    }
+
+    @Override
     public double calculateCost() {
-        return 0;
+        return setupCost + publicityCost;
     }
 
 }

@@ -14,9 +14,9 @@ public class Competition extends Event {
         
         super(eventId, name, date, capacity, organizingClub, venue, budget);
         
-        this.prizeAmount = prizeAmount;
-        this.numberOfJudges = numberOfJudges;
-        this.feePerJudge = feePerJudge;
+        this.prizeAmount = verifyPrizeAmount(prizeAmount);
+        this.numberOfJudges = verifyNumberOfJudges(numberOfJudges);
+        this.feePerJudge = verifyFeePerJudge(feePerJudge);
     }
 
     // Getters and Setters
@@ -33,7 +33,7 @@ public class Competition extends Event {
     }
 
     public void setNumberOfJudges(int numberOfJudges) {
-        this.numberOfJudges = numberOfJudges;
+        this.numberOfJudges = verifyNumberOfJudges(numberOfJudges);
     }
 
     public void setPrizeAmount(double prizeAmount) {
@@ -51,6 +51,14 @@ public class Competition extends Event {
         }
 
         return prizeAmount;
+    }
+
+    private int verifyNumberOfJudges(int numberOfJudges) {
+        if (numberOfJudges < 0) {
+            throw new IllegalArgumentException("Number of judges cannot be negative.");
+        }
+
+        return numberOfJudges;
     }
 
     private double verifyFeePerJudge(double feePerJudge) {
