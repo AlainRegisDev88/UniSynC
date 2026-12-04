@@ -93,9 +93,9 @@ src/unisync/
 
 ## UML diagrams
 
-![Domain model](docs/UniSynC_UML_DomainModel.png)
+The class diagram shows the model classes: their fields, methods, the `Event` inheritance hierarchy and `VenueBookingException`.
 
-![Architecture](docs/UniSynC_UML_Architecture.png)
+![UniSynC class diagram](docs/UniSynC_ClassDiagram.png)
 
 ## Testing
 
