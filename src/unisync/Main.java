@@ -53,7 +53,7 @@ public class Main {
                         EventMenu.run(scanner, data);
                         break;
                     case 4:
-                        // BudgetMenu.run(scanner, data);
+                        BudgetMenu.run(scanner, data);
                         break;
                     case 5: 
                         DemoJourney.run();
