@@ -53,21 +53,29 @@ public class Mainframe extends JFrame{
         // where different pages will be displayed
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
-         for (int i = 0; i < pages.length -1; i++) {
+        for (int i = 0; i < pages.length - 1; i++) {
 
             if (pages[i].equals("Clubs")) {
+
                 ClubPanel clubPanel = new ClubPanel(data);
                 contentPanel.add(clubPanel, pages[i]);
 
+            } else if (pages[i].equals("Venues")) {
+
+                VenuePanel venuePanel = new VenuePanel(data);
+                contentPanel.add(venuePanel, pages[i]);
+
             } else {
+
                 JPanel panel = new JPanel(new BorderLayout());
 
                 JLabel label = new JLabel(pages[i] + " Management", SwingConstants.CENTER);
                 label.setFont(new Font("Arial", Font.BOLD, 24));
+
                 panel.add(label, BorderLayout.CENTER);
                 contentPanel.add(panel, pages[i]);
             }
-         }
+        }
 
          add(contentPanel, BorderLayout.CENTER);
          cardLayout.show(contentPanel, "Dashboard");
