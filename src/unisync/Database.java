@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-// Utility class (all static, like InputHelper): opens connections and creates the tables.
+// Utility class (all static ... InputHelper): opens connections and creates the tables.
 public class Database {
 
     // Relative path: the file is created in the folder the program is run from (the project root).
