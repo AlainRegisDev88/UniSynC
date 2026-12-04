@@ -9,14 +9,6 @@ public class Mainframe extends JFrame{
     private CardLayout cardLayout;
     private JPanel contentPanel;
 
-    private DashboardPanel dashboardPanel;
-    private EventPanel eventPanel;
-    private MemberPanel memberPanel;
-    private BudgetPanel budgetPanel;
-    private VenuePanel venuePanel;
-    private ClubPanel clubPanel;
-
-
     public Mainframe(AppData data) {
 
         this.data = data;
@@ -74,33 +66,22 @@ public class Mainframe extends JFrame{
         // where different pages ll be displayed
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
-        for (int i = 0; i < pages.length - 1; i++) {
+         for (int i = 0; i < pages.length -1; i++) {
 
-            if (pages[i].equals("Dashboard")) {
-                dashboardPanel = new DashboardPanel(data);
-                contentPanel.add(dashboardPanel, pages[i]);
-
-            } else if (pages[i].equals("Clubs")) {
+            if (pages[i].equals("Clubs")) {
                 ClubPanel clubPanel = new ClubPanel(data);
                 contentPanel.add(clubPanel, pages[i]);
 
-            } else if (pages[i].equals("Venues")) {
-                VenuePanel venuePanel = new VenuePanel(data);
-                contentPanel.add(venuePanel, pages[i]);
+            } else {
+                JPanel panel = new JPanel(new BorderLayout());
 
-            } else if (pages[i].equals("Events")) {
-                eventPanel = new EventPanel(data);
-                contentPanel.add(eventPanel, pages[i]);
-
-            } else if (pages[i].equals("Members")) {
-                memberPanel = new MemberPanel(data);
-                contentPanel.add(memberPanel, pages[i]);
-
-            } else if (pages[i].equals("Budgets")) {
-                budgetPanel = new BudgetPanel(data);
-                contentPanel.add(budgetPanel, pages[i]);
+                JLabel label = new JLabel(pages[i] + " Management", SwingConstants.CENTER);
+                label.setFont(new Font("Arial", Font.BOLD, 24));
+                panel.add(label, BorderLayout.CENTER);
+                contentPanel.add(panel, pages[i]);
             }
-}
+         }
+
          add(contentPanel, BorderLayout.CENTER);
          cardLayout.show(contentPanel, "Dashboard");
             
