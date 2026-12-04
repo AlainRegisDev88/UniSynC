@@ -95,7 +95,7 @@ public class Venue {
             throw new IllegalArgumentException("Event cannot be null.");
         }
         if (!isAvailable(date)) {
-            throw new VenueBookingException("No booking exists for " + name + " on " + date + ".");
+            throw new VenueBookingException("Venue " + name + " is already booked on " + date + ".");
 
         }
 
