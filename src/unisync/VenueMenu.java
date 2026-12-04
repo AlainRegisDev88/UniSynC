@@ -2,6 +2,7 @@ package unisync;
 
 import java.util.Scanner;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 public class VenueMenu {
@@ -11,12 +12,12 @@ public class VenueMenu {
         do {
             System.out.println();
             System.out.println("Venue Management Menu:");
-            System.out.println("1. Create Venue");
-            System.out.println("2. List Venues");
-            System.out.println("3. Back to Main Menu");
-            System.out.print("4. Cancel a Booking.");
-            System.out.println("5. View a Venue's Bookings.");
-            System.out.println("0. Back to Main Menu");
+            System.out.println("1. Create venue");
+            System.out.println("2. List venues");
+            System.out.println("3. Check availability");
+            System.out.println("4. Cancel a booking");
+            System.out.println("5. View a venue's bookings");
+            System.out.println("0. Back");
 
             choice = InputHelper.readChoice(scanner, "Choose an option: ", 0, 5);
 
@@ -119,24 +120,31 @@ public class VenueMenu {
                     break;
 
 
+                case 0:
+                    System.out.println("Returning to the main menu.");
+                    break;
+
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    System.out.println("Invalid option, try again.");
             }
 
         } while (choice != 0);
     }
 
     private static Venue pickVenue(Scanner scanner, AppData data) {
-        String venueId = InputHelper.readString(scanner, "Enter the venue ID: ");
-
-        for (Venue venue : data.getVenues()) {
-            if (venue.getVenueId().equals(venueId)) {
-                return venue;
-            }
+        List<Venue> venues = data.getVenues();
+        if (venues.isEmpty()) {
+            System.out.println("Nothing to show yet.");
+            return null;
         }
-        System.out.println("Venue not found.");
-        return null;
 
+        System.out.println("Choose a venue:");
+        for (int i = 0; i < venues.size(); i++) {
+            Venue v = venues.get(i);
+            System.out.println((i + 1) + ". " + v.getVenueId() + " | " + v.getName());
+        }
+        int choice = InputHelper.readChoice(scanner, "Venue number: ", 1, venues.size());
+        return venues.get(choice - 1);
     }
 
 }
