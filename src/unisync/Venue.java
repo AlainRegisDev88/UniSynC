@@ -48,7 +48,7 @@ public class Venue {
     }
 
     public void setName(String name) {
-        if (name == null) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Venue name cannot be blank");
 
         }
@@ -95,7 +95,7 @@ public class Venue {
             throw new IllegalArgumentException("Event cannot be null.");
         }
         if (!isAvailable(date)) {
-            throw new VenueBookingException(name + " is already booked on " + date + ".");
+            throw new VenueBookingException("No booking exists for " + name + " on " + date + ".");
 
         }
 
@@ -105,6 +105,9 @@ public class Venue {
 
     // cancel booking
     public void cancelBooking(LocalDate date) throws VenueBookingException {
+        if (date == null) {
+            throw new IllegalArgumentException("Date cannot be null.");
+        }
         if (!bookings.containsKey(date)) {
             throw new VenueBookingException("No booking exists for" + name + "on" + date + ".");
         }
