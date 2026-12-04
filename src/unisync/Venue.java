@@ -95,7 +95,7 @@ public class Venue {
             throw new IllegalArgumentException("Event cannot be null.");
         }
         if (!isAvailable(date)) {
-            throw new VenueBookingException("Venue " + name + " is already booked on " + date + ".");
+            throw new VenueBookingException(name + " is already booked on " + date + ".");
 
         }
 
@@ -104,12 +104,12 @@ public class Venue {
     }
 
     // cancel booking
-    public void cancelBooking(LocalDate date) throws VenueBookingException {
+    public void cancelBooking(LocalDate date) throws VenueBookingException, IllegalArgumentException {
         if (date == null) {
-            throw new IllegalArgumentException("Date cannot be null.");
+            throw new IllegalArgumentException("Booking date cannot be null.");
         }
         if (!bookings.containsKey(date)) {
-            throw new VenueBookingException("No booking exists for" + name + "on" + date + ".");
+            throw new VenueBookingException("No booking exists for " + name + " on" + date + ".");
         }
         bookings.remove(date);
     }
