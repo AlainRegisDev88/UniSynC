@@ -8,7 +8,6 @@ import java.util.Map;
 public class BudgetPanel extends JPanel {
 
     private AppData data;
-    private JLabel budgetLabel;
     private JComboBox<String> eventBox;
 
     private JLabel allocatedLabel;
