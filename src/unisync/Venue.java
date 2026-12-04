@@ -20,7 +20,7 @@ public class Venue {
             throw new IllegalArgumentException("Venue name cannot be blank");
         }
         if (capacity <= 0) {
-            throw new IllegalArgumentException("Venue capacity must greater than zero.");
+            throw new IllegalArgumentException("Venue capacity must be greater than zero.");
         }
 
         this.venueId = venueId;
@@ -109,7 +109,7 @@ public class Venue {
             throw new IllegalArgumentException("Booking date cannot be null.");
         }
         if (!bookings.containsKey(date)) {
-            throw new VenueBookingException("No booking exists for " + name + " on" + date + ".");
+            throw new VenueBookingException("No booking exists for " + name + " on " + date + ".");
         }
         bookings.remove(date);
     }
