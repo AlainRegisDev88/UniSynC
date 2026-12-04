@@ -34,7 +34,7 @@ public class EventMenu {
                     System.out.println("Returning to the main menu.");
                     break;
                 default:
-                    // InputHelper.readChoice keeps the choice within 0-4.
+                    System.out.println("Invalid option, try again.");
                     break;
             }
         } while (choice != 0);
@@ -50,6 +50,12 @@ public class EventMenu {
         int type = InputHelper.readChoice(scanner, "Choose a type: ", 1, 3);
 
         String id = InputHelper.readString(scanner, "Enter event ID: ");
+        for (Event e : data.getEvents()) {
+            if (e.getEventId().equals(id)) {
+                System.out.println("An event with that ID already exists.");
+                return;
+            }
+        }
         String name = InputHelper.readString(scanner, "Enter event name: ");
         LocalDate date = InputHelper.readDate(scanner, "Enter date (YYYY-MM-DD): ");
         int capacity = InputHelper.readInt(scanner, "Enter capacity: ");
@@ -58,28 +64,39 @@ public class EventMenu {
         Venue venue = chooseVenue(scanner, data);
 
         double amount = InputHelper.readDouble(scanner, "Enter budget amount (GHS): ");
-        Budget budget = new Budget(amount);
+        Budget budget;
+        try {
+            budget = new Budget(amount);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+            return;
+        }
 
         Event event;
-        if (type == 1) {
-            String facilitator = InputHelper.readString(scanner, "Facilitator name: ");
-            double fee = InputHelper.readDouble(scanner, "Facilitator fee (GHS): ");
-            double materials = InputHelper.readDouble(scanner, "Material cost per person (GHS): ");
-            event = new Workshop(id, name, date, capacity, club, venue, budget,
-                    facilitator, fee, materials);
-        } else if (type == 2) {
-            double target = InputHelper.readDouble(scanner, "Target amount (GHS): ");
-            double raised = InputHelper.readDouble(scanner, "Amount raised so far (GHS): ");
-            double setup = InputHelper.readDouble(scanner, "Setup cost (GHS): ");
-            double publicity = InputHelper.readDouble(scanner, "Publicity cost (GHS): ");
-            event = new Fundraiser(id, name, date, capacity, club, venue, budget,
-                    target, raised, setup, publicity);
-        } else {
-            double prize = InputHelper.readDouble(scanner, "Prize amount (GHS): ");
-            int judges = InputHelper.readInt(scanner, "Number of judges: ");
-            double feePerJudge = InputHelper.readDouble(scanner, "Fee per judge (GHS): ");
-            event = new Competition(id, name, date, capacity, club, venue, budget,
-                    prize, judges, feePerJudge);
+        try {
+            if (type == 1) {
+                String facilitator = InputHelper.readString(scanner, "Facilitator name: ");
+                double fee = InputHelper.readDouble(scanner, "Facilitator fee (GHS): ");
+                double materials = InputHelper.readDouble(scanner, "Material cost per person (GHS): ");
+                event = new Workshop(id, name, date, capacity, club, venue, budget,
+                        facilitator, fee, materials);
+            } else if (type == 2) {
+                double target = InputHelper.readDouble(scanner, "Target amount (GHS): ");
+                double raised = InputHelper.readDouble(scanner, "Amount raised so far (GHS): ");
+                double setup = InputHelper.readDouble(scanner, "Setup cost (GHS): ");
+                double publicity = InputHelper.readDouble(scanner, "Publicity cost (GHS): ");
+                event = new Fundraiser(id, name, date, capacity, club, venue, budget,
+                        target, raised, setup, publicity);
+            } else {
+                double prize = InputHelper.readDouble(scanner, "Prize amount (GHS): ");
+                int judges = InputHelper.readInt(scanner, "Number of judges: ");
+                double feePerJudge = InputHelper.readDouble(scanner, "Fee per judge (GHS): ");
+                event = new Competition(id, name, date, capacity, club, venue, budget,
+                        prize, judges, feePerJudge);
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+            return;
         }
 
         try {
@@ -88,8 +105,7 @@ public class EventMenu {
             club.addEvent(event);
             System.out.println("Event created and " + venue.getName() + " booked for " + date + ".");
         } catch (VenueBookingException e) {
-            System.out.println("Could not book the venue: " + e.getMessage());
-            System.out.println("The event was not created.");
+            System.out.println("Booking failed: " + e.getMessage());
         }
     }
 
@@ -116,6 +132,10 @@ public class EventMenu {
         }
 
         List<Member> members = event.getOrganizingClub().getMembers();
+        if (members.isEmpty()) {
+            System.out.println("Nothing to show yet.");
+            return;
+        }
         System.out.println("Choose a member from " + event.getOrganizingClub().getName() + ":");
         for (int i = 0; i < members.size(); i++) {
             Member m = members.get(i);
