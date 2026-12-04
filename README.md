@@ -103,6 +103,7 @@ The class diagram shows the model classes: their fields, methods, the `Event` in
 The application structure diagram shows how the command-line interface and the Swing GUI use the shared classes: `AppData`, `InputHelper` and the domain model.
 
 ![UniSynC application structure](docs/UniSynC_Architecture.png)
+*Figure 2: UniSynC application structure*
 
 ## Testing
 
