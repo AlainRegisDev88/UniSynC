@@ -119,6 +119,6 @@ src/unisync/
 
 ## Acknowledgements
 
-We thank Dr Daniel Addo for his guidance throughout CS213 Object-Oriented Programming.
+We thank Dr Daniel Addo for his guidance throughout CS213: Object-Oriented Programming.
 
-In line with the Ashesi Honor Code, we disclose the AI tools used in this project. **Claude (Anthropic)** was used as a tutor when building GUI with Swing and when adding the SQLite database: it gave step-by-step guidance for the Swing GUI panels and our Git workflow, pointed out bugs that we fixed ourselves, ran our test cases against the program, and generated the updated UML diagrams from our code. All submitted code was reviewed by the team, and each member can explain the parts they own.
+In line with the Ashesi Honor Code, we disclose the AI tools used in this project. **Claude** was used as a tutor when building GUI with Swing and when adding the SQLite database: it gave step-by-step guidance for the Swing GUI panels and our Git workflow, pointed out bugs that we fixed ourselves, ran our test cases against the program, and generated the updated UML diagrams from our code. All submitted code was reviewed by the team.
