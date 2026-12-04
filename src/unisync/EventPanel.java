@@ -161,9 +161,11 @@ public class EventPanel extends JPanel {
         // Part 4: the listeners
         typeBox.addActionListener(e -> typeCards.show(typePanel, (String) typeBox.getSelectedItem()));
         eventBox.addActionListener(e -> loadMembers());
-        createButton.addActionListener(e -> createEvent());
+        createButton.addActionListener(e -> {System.out.println("Create event button clicked!");
+        createEvent();});
         registerButton.addActionListener(e -> registerMember());
         costButton.addActionListener(e -> showCost());
+
 
         // 2d. fill the dropdowns and the table
         reload();
