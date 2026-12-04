@@ -44,6 +44,8 @@ In VS Code, open `Main.java` or `GuiMain.java` and click **Run**. For a quick to
 
 On Java 24 or later, a warning about a "restricted method" appears when the database starts. It is harmless; add `--enable-native-access=ALL-UNNAMED` after `java` to hide it.
 
+Sample data to try the program, with the expected results: [docs/sample_data.md](docs/sample_data.md)
+
 ## Saving data
 
 All data is saved in an SQLite database, `unisync.db`, created in the project folder. Both versions share the same file.
@@ -96,6 +98,7 @@ src/unisync/
 The class diagram shows the model classes: their fields, methods, the `Event` inheritance hierarchy and `VenueBookingException`.
 
 ![UniSynC class diagram](docs/UniSynC_ClassDiagram.png)
+*Figure 1: UniSynC class diagram*
 
 The application structure diagram shows how the command-line interface and the Swing GUI use the shared classes: `AppData`, `InputHelper` and the domain model.
 
