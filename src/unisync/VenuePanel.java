@@ -227,6 +227,10 @@ public class VenuePanel extends JPanel {
 
     }
 
+    public void reload() {
+        refreshVenues();
+    }
+
 
 }
     
